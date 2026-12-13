@@ -10,3 +10,8 @@ data:
   PROCESS_MS: "1000"
   EVENTOS: "registro:1,consulta:2,compra:8,pago:10,alerta_fraude:10"
   CONCURRENCIA: "3"
+  NAMESPACE: pos-ventas
+  PLAN: Oro
+  SLA: "30 mensajes en < 15 s · prioridad 10 en primer turno"
+  KEDA: "min 1 (sin cold start) · max 15 · polling 5 s · 2 msgs/pod · cooldown 30 s"
+  CUOTA: "4 CPU · 4Gi RAM · 20 pods · PDB minAvailable 1"

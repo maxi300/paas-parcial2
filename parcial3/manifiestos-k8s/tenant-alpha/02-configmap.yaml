@@ -9,3 +9,8 @@ data:
   MAX_PRIORITY: "10"
   PROCESS_MS: "1000"
   EVENTOS: "registro:1,consulta:2,compra:8,pago:10"
+  NAMESPACE: portal-clientes
+  PLAN: Bronce
+  SLA: "30 mensajes en < 60 s"
+  KEDA: "min 0 (scale-to-zero) · max 5 · polling 15 s · 10 msgs/pod · cooldown 20 s"
+  CUOTA: "1 CPU · 1Gi RAM · 6 pods"

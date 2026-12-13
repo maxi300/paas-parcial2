@@ -10,7 +10,7 @@ spec:
     spec:
       containers:
       - name: tienda
-        image: nubepaas-eventos:v1
+        image: nubepaas-eventos:v4
         imagePullPolicy: Never
         env: [{name: ROLE, value: api}]
         envFrom: [{configMapRef: {name: tenant-config}}]

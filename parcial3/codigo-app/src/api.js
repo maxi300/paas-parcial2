@@ -1,6 +1,6 @@
 // tienda-web: la aplicacion real del cliente. Cada accion del usuario (registro, compra, pago...)
 // se convierte en un EVENTO con prioridad y se publica en RabbitMQ con amqplib.
-const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const os = require('os'), http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
 const { cfg, log, conectar } = require('./comun');
 const PORT = Number(process.env.PORT || 8080);
 const pagina = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
@@ -27,6 +27,8 @@ const server = http.createServer(async (req, res) => {
       return res.end(pagina.replace(/__TENANT__/g, cfg.tenant).replace('__EVENTOS__', JSON.stringify(cfg.eventos)));
     }
     if (url.pathname === '/healthz') return json(res, ch ? 200 : 503, { ok: !!ch });
+    if (url.pathname === '/api/info') return json(res, 200, { tenant: cfg.tenant, cola: cfg.cola, eventos: cfg.eventos, pod: os.hostname(),
+      namespace: process.env.NAMESPACE, plan: process.env.PLAN, sla: process.env.SLA, keda: process.env.KEDA, cuota: process.env.CUOTA });
     if (url.pathname === '/api/catalogo') return json(res, 200, { tenant: cfg.tenant, cola: cfg.cola, eventos: cfg.eventos });
     if (url.pathname === '/api/estado') {
       const q = await ch.checkQueue(cfg.cola);

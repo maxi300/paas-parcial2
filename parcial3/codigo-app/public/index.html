@@ -1,23 +1,90 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tienda __TENANT__ · NubePaaS</title>
-<style>body{font-family:system-ui,Arial;max-width:760px;margin:30px auto;padding:0 16px;background:#f8fafc;color:#0f172a}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
-button{padding:14px;border:0;border-radius:10px;font-size:15px;font-weight:600;color:#fff;cursor:pointer}
-.alta{background:#dc2626}.media{background:#d97706}.baja{background:#2563eb}
-#log{margin-top:18px;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;font:13px monospace;min-height:120px;white-space:pre-wrap}
-#estado{margin-top:14px;font-weight:600}</style></head><body>
-<h1>Tienda en línea · tenant __TENANT__</h1>
-<p>Cada botón es una acción del usuario: la app la convierte en un evento con prioridad y lo envía a RabbitMQ.</p>
-<div class="grid" id="b"></div><div id="estado">Cola: …</div><div id="log"></div>
+<style>
+:root{--bg:#0b1120;--panel:#111a2e;--borde:#1e2a44;--txt:#e2e8f0;--sub:#94a3b8;--alta:#ef4444;--media:#f59e0b;--baja:#3b82f6}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial;background:var(--bg);color:var(--txt)}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 28px;border-bottom:1px solid var(--borde);background:#0d1528}
+header h1{font-size:20px;margin:0 8px 0 0}.chip{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--borde);color:var(--sub)}
+.plan{color:#111;border:0}.Bronce{background:#d6a067}.Oro{background:#facc15}
+main{max-width:1180px;margin:0 auto;padding:20px 28px;display:grid;grid-template-columns:2fr 1fr;gap:18px}
+.panel{background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:16px}
+.panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin:0 0 12px}
+.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.kpi .v{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}.kpi .l{color:var(--sub);font-size:13px}
+.eventos{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.ev{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:10px;border:1px solid var(--borde);background:#0d1528;color:var(--txt);cursor:pointer;text-align:left;font:inherit}
+.ev:hover{border-color:#475569}.ev b{font-size:15px}.barra{height:6px;border-radius:3px;background:#1e293b}.barra i{display:block;height:100%;border-radius:3px}
+.rafaga{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}.rafaga button{padding:10px 14px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:var(--txt);font-weight:600;cursor:pointer}
+canvas{width:100%;height:190px;display:block}.leyenda{display:flex;gap:16px;font-size:12px;color:var(--sub);margin-top:6px}
+.leyenda span:before{content:"";display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
+table{width:100%;border-collapse:collapse;font-size:13px}td{padding:7px 0;border-bottom:1px solid var(--borde);vertical-align:top}td:first-child{color:var(--sub);width:40%}
+#log{font:12px ui-monospace,Consolas,monospace;max-height:300px;overflow:auto}#log div{padding:5px 0;border-bottom:1px solid var(--borde);display:flex;gap:12px}
+.p{min-width:58px;text-align:center;border-radius:4px;font-weight:700;color:#fff}.full{grid-column:1/-1}
+@media(max-width:900px){main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+</style></head><body>
+<header><h1>NubePaaS · Tienda en línea</h1><span class="chip">tenant <b>__TENANT__</b></span><span class="chip plan" id="plan">plan</span>
+<span class="chip" id="ns">namespace</span><span class="chip" id="cola">cola</span><span class="chip" id="pod">pod</span></header>
+<main>
+ <section class="kpis">
+  <div class="panel kpi"><div class="v" id="k-cola">–</div><div class="l">mensajes en espera</div></div>
+  <div class="panel kpi"><div class="v" id="k-wk">–</div><div class="l">workers consumiendo (KEDA)</div></div>
+  <div class="panel kpi"><div class="v" id="k-pub">–</div><div class="l">eventos publicados por la app</div></div>
+  <div class="panel kpi"><div class="v" id="k-rate">–</div><div class="l">mensajes procesados / s</div></div>
+ </section>
+ <section class="panel"><h2>Acciones del usuario → eventos con prioridad (amqplib)</h2>
+  <div class="eventos" id="eventos"></div>
+  <div class="rafaga"><button id="r1">Ráfaga: 20 usuarios</button><button id="r2">Prueba mixta</button></div>
+ </section>
+ <section class="panel"><h2>Contrato del plan (SLA)</h2><table id="contrato"></table></section>
+ <section class="panel full"><h2>Cola y workers en tiempo real (últimos 2 min)</h2><canvas id="graf"></canvas>
+  <div class="leyenda"><span style="--c:#f59e0b">mensajes en cola</span><span style="--c:#22c55e">workers consumiendo</span></div></section>
+ <section class="panel full"><h2>Eventos publicados en esta sesión</h2><div id="log"></div></section>
+</main>
 <script>
-const ev = __EVENTOS__, b = document.getElementById('b'), out = document.getElementById('log');
-for (const [t, p] of Object.entries(ev)) {
-  const x = document.createElement('button'); x.className = p >= 8 ? 'alta' : p >= 3 ? 'media' : 'baja';
-  x.textContent = `${t} (prioridad ${p})`;
-  x.onclick = async () => { const r = await (await fetch('/api/eventos/' + t, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({cliente:'web'})})).json();
-    out.textContent = `${new Date().toLocaleTimeString()}  ${r.id}  prioridad=${r.prioridad}\n` + out.textContent; };
-  b.appendChild(x);
+const $ = id => document.getElementById(id), hist = [];
+const color = p => p >= 8 ? 'var(--alta)' : p >= 3 ? 'var(--media)' : 'var(--baja)';
+let info, ultPub = null, ultCola = null, ultT = null;
+async function publicar(tipo, cliente) {
+  const r = await (await fetch('/api/eventos/' + tipo, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({cliente})})).json();
+  const d = document.createElement('div');
+  d.innerHTML = `<span>${new Date().toLocaleTimeString()}</span><span class="p" style="background:${color(r.prioridad)}">prio ${r.prioridad}</span><span>${r.id}</span><span style="color:var(--sub)">${cliente}</span>`;
+  $('log').prepend(d);
 }
-setInterval(async () => { try { const e = await (await fetch('/api/estado')).json();
-  document.getElementById('estado').textContent = `Cola ${e.cola}: ${e.mensajes} en espera · ${e.consumidores} workers · ${e.publicados} eventos publicados`; } catch {} }, 2000);
+// cada usuario simulado es una peticion HTTP real a esta app (la app publica en RabbitMQ)
+async function rafaga(lotes) { for (const [tipo, n] of lotes) await Promise.all([...Array(n)].map((_, i) => publicar(tipo, 'usuario' + (i + 1)))); }
+(async () => {
+  info = await (await fetch('/api/info')).json();
+  $('plan').textContent = 'Plan ' + info.plan; $('plan').classList.add(info.plan);
+  $('ns').textContent = 'namespace ' + info.namespace; $('cola').textContent = info.cola; $('pod').textContent = 'pod ' + info.pod;
+  const evs = Object.entries(info.eventos);
+  for (const [t, p] of evs) {
+    const b = document.createElement('button'); b.className = 'ev';
+    b.innerHTML = `<b>${t}</b><span style="color:var(--sub);font-size:12px">prioridad ${p} · ${p >= 8 ? 'crítico' : p >= 3 ? 'intermedio' : 'rutinario'}</span><div class="barra"><i style="width:${p * 10}%;background:${color(p)}"></i></div>`;
+    b.onclick = () => publicar(t, 'web'); $('eventos').appendChild(b);
+  }
+  const baja = [...evs].sort((a, b) => a[1] - b[1])[0][0], alta = [...evs].sort((a, b) => b[1] - a[1])[0][0];
+  $('r1').textContent = `Ráfaga: 20 usuarios hacen «${baja}»`; $('r1').onclick = () => rafaga([[baja, 20]]);
+  $('r2').textContent = `Prueba mixta: 20 × «${baja}» + 5 × «${alta}» (prio ${info.eventos[alta]})`; $('r2').onclick = () => rafaga([[baja, 20], [alta, 5]]);
+  $('contrato').innerHTML = [['Plan', info.plan], ['Compromiso SLA', info.sla], ['Escalado KEDA', info.keda], ['ResourceQuota', info.cuota],
+    ['Eventos prioritarios', evs.filter(e => e[1] >= 8).map(e => e[0]).join(', ')], ['Dominio (Ingress)', location.host]]
+    .map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
+})();
+function dibujar() {
+  const c = $('graf'), r = devicePixelRatio, g = c.getContext('2d'), W = c.width = c.clientWidth * r, H = c.height = 190 * r;
+  g.clearRect(0, 0, W, H); if (hist.length < 2) return;
+  const maxC = Math.max(10, ...hist.map(h => h.m)), maxW = Math.max(5, ...hist.map(h => h.w)), x = i => (i + 120 - hist.length) / 119 * W;
+  g.strokeStyle = '#1e2a44'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, H * i / 4); g.lineTo(W, H * i / 4); g.stroke(); }
+  for (const [k, col, max] of [['m', '#f59e0b', maxC], ['w', '#22c55e', maxW]]) {
+    g.strokeStyle = col; g.lineWidth = 2.5 * r; g.beginPath();
+    hist.forEach((h, i) => { const y = H - 6 * r - h[k] / max * (H - 22 * r); i ? g.lineTo(x(i), y) : g.moveTo(x(i), y); }); g.stroke();
+  }
+  g.fillStyle = '#94a3b8'; g.font = `${11 * r}px system-ui`; g.fillText(`escala cola: ${maxC}`, 6 * r, 13 * r); g.fillText(`escala workers: ${maxW}`, W - 105 * r, 13 * r);
+}
+setInterval(async () => { try {
+  const e = await (await fetch('/api/estado')).json(), t = Date.now();
+  $('k-cola').textContent = e.mensajes; $('k-wk').textContent = e.consumidores; $('k-pub').textContent = e.publicados;
+  if (ultT) $('k-rate').textContent = Math.max(0, ((e.publicados - ultPub) - (e.mensajes - ultCola)) / ((t - ultT) / 1000)).toFixed(1);
+  ultPub = e.publicados; ultCola = e.mensajes; ultT = t;
+  hist.push({m: e.mensajes, w: e.consumidores}); if (hist.length > 120) hist.shift(); dibujar();
+} catch {} }, 1000);
 </script></body></html>
