@@ -10,7 +10,7 @@ spec:
     spec:
       containers:
       - name: tienda
-        image: nubepaas-eventos:v4
+        image: nubepaas-eventos:v6
         imagePullPolicy: Never
         env: [{name: ROLE, value: api}]
         envFrom: [{configMapRef: {name: tenant-config}}]
@@ -27,9 +27,13 @@ spec:
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
-metadata: {name: tienda-web, namespace: portal-clientes}
+metadata:
+  name: tienda-web
+  namespace: portal-clientes
+  annotations: {nginx.ingress.kubernetes.io/ssl-redirect: "false"}   # HTTPS para el navegador; HTTP sigue activo para carga.py
 spec:
   ingressClassName: nginx
+  tls: [{hosts: [tienda.alpha.paas.local], secretName: tienda-tls}]   # certificado firmado por la CA NubePaaS
   rules:
   - host: tienda.alpha.paas.local
     http:

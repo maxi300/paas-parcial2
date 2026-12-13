@@ -1,90 +1,170 @@
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tienda __TENANT__ · NubePaaS</title>
+<title>__TENANT__ · NubePaaS Store</title>
 <style>
-:root{--bg:#0b1120;--panel:#111a2e;--borde:#1e2a44;--txt:#e2e8f0;--sub:#94a3b8;--alta:#ef4444;--media:#f59e0b;--baja:#3b82f6}
+:root{--ac:#2563eb;--ac2:#1e40af;--bg:#f6f7fb;--txt:#0f172a;--sub:#64748b;--borde:#e2e8f0}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial;background:var(--bg);color:var(--txt)}
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 28px;border-bottom:1px solid var(--borde);background:#0d1528}
-header h1{font-size:20px;margin:0 8px 0 0}.chip{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--borde);color:var(--sub)}
-.plan{color:#111;border:0}.Bronce{background:#d6a067}.Oro{background:#facc15}
-main{max-width:1180px;margin:0 auto;padding:20px 28px;display:grid;grid-template-columns:2fr 1fr;gap:18px}
-.panel{background:var(--panel);border:1px solid var(--borde);border-radius:12px;padding:16px}
-.panel h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--sub);margin:0 0 12px}
-.kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.kpi .v{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}.kpi .l{color:var(--sub);font-size:13px}
-.eventos{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
-.ev{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:10px;border:1px solid var(--borde);background:#0d1528;color:var(--txt);cursor:pointer;text-align:left;font:inherit}
-.ev:hover{border-color:#475569}.ev b{font-size:15px}.barra{height:6px;border-radius:3px;background:#1e293b}.barra i{display:block;height:100%;border-radius:3px}
-.rafaga{margin-top:12px;display:flex;gap:10px;flex-wrap:wrap}.rafaga button{padding:10px 14px;border-radius:8px;border:1px solid #334155;background:#1e293b;color:var(--txt);font-weight:600;cursor:pointer}
-canvas{width:100%;height:190px;display:block}.leyenda{display:flex;gap:16px;font-size:12px;color:var(--sub);margin-top:6px}
-.leyenda span:before{content:"";display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle;background:var(--c)}
-table{width:100%;border-collapse:collapse;font-size:13px}td{padding:7px 0;border-bottom:1px solid var(--borde);vertical-align:top}td:first-child{color:var(--sub);width:40%}
-#log{font:12px ui-monospace,Consolas,monospace;max-height:300px;overflow:auto}#log div{padding:5px 0;border-bottom:1px solid var(--borde);display:flex;gap:12px}
-.p{min-width:58px;text-align:center;border-radius:4px;font-weight:700;color:#fff}.full{grid-column:1/-1}
-@media(max-width:900px){main{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}
+a{color:inherit}button{font:inherit;cursor:pointer}
+.top{background:#0f172a;color:#cbd5e1;font-size:12px;padding:6px 28px;display:flex;justify-content:space-between}
+.top b{color:#fff}.top a{color:#93c5fd;text-decoration:none}
+header{background:#fff;border-bottom:1px solid var(--borde);position:sticky;top:0;z-index:5}
+.nav{max-width:1180px;margin:auto;display:flex;align-items:center;gap:22px;padding:14px 28px}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.5px}.logo span{color:var(--ac)}
+.buscar{flex:1;display:flex}.buscar input{flex:1;padding:10px 14px;border:1px solid var(--borde);border-radius:10px 0 0 10px;font:inherit}
+.buscar button{border:0;background:var(--ac);color:#fff;padding:0 18px;border-radius:0 10px 10px 0;font-weight:700}
+.nb{background:none;border:0;font-weight:600;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:8px}.nb:hover{background:#f1f5f9}
+.badge{background:var(--ac);color:#fff;border-radius:999px;font-size:11px;padding:1px 7px}
+.hero{max-width:1180px;margin:22px auto 0;padding:0 28px}
+.hero>div{border-radius:18px;padding:34px 40px;color:#fff;background:linear-gradient(120deg,var(--ac2),var(--ac));display:flex;justify-content:space-between;align-items:center}
+.hero h1{margin:0 0 6px;font-size:30px}.hero p{margin:0;opacity:.9}.hero .tag{white-space:nowrap;background:rgba(255,255,255,.18);padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px}
+main{max-width:1180px;margin:auto;padding:22px 28px 60px}
+h2{font-size:18px;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.card{background:#fff;border:1px solid var(--borde);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card{transition:transform .15s ease,box-shadow .2s;transform-style:preserve-3d;will-change:transform;position:relative}
+.card:hover{box-shadow:0 22px 45px rgba(15,23,42,.18)}
+.card:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.35),transparent 55%);opacity:0;transition:.2s}.card:hover:after{opacity:1}
+.card .img{height:190px;position:relative;display:flex;align-items:center;justify-content:center;font-size:64px;background:linear-gradient(135deg,#f1f5f9,#e2e8f0);overflow:hidden}
+.card .img img,.dimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}.card:hover .img img{transform:scale(1.07)}
+.dimg{position:relative;height:240px;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:80px;background:#f1f5f9;margin-bottom:12px}
+.it .e img{width:46px;height:46px;object-fit:cover;border-radius:8px}
+.chip-desc{position:absolute;top:10px;left:10px;background:#ef4444;color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;z-index:2}
+@media(max-width:760px){.nav{flex-wrap:wrap;gap:10px;padding:12px 14px}.buscar{order:3;flex-basis:100%}.hero{padding:0 14px}.hero>div{padding:22px;flex-direction:column;align-items:flex-start;gap:10px}.hero h1{font-size:22px}
+main{padding:16px 14px 40px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card .img{height:130px}.card .c{padding:10px}.acc{flex-direction:column}.top{flex-direction:column;gap:4px;padding:6px 14px}.panel{width:100%}.precio{font-size:16px}}
+.card .c{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}.card .n{font-weight:700}.card .d{color:var(--sub);font-size:13px;flex:1}
+.precio{font-weight:800;font-size:18px}.acc{display:flex;gap:8px;margin-top:6px}
+.b1{flex:1;border:0;background:var(--ac);color:#fff;border-radius:9px;padding:9px;font-weight:700}.b2{border:1px solid var(--borde);background:#fff;border-radius:9px;padding:9px 12px;font-weight:600}
+.panel{position:fixed;top:0;right:0;height:100%;width:400px;max-width:100%;background:#fff;box-shadow:-10px 0 30px rgba(0,0,0,.15);transform:translateX(105%);transition:.25s;z-index:20;display:flex;flex-direction:column}
+.panel.on{transform:none}.ph{padding:18px 20px;border-bottom:1px solid var(--borde);display:flex;justify-content:space-between;align-items:center}.ph h3{margin:0}
+.pb{padding:18px 20px;flex:1;overflow:auto}.pf{padding:18px 20px;border-top:1px solid var(--borde)}
+.it{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--borde)}.it .e{font-size:30px}.it .x{flex:1}
+.tot{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin-bottom:12px}
+.big{width:100%;border:0;background:var(--ac);color:#fff;border-radius:10px;padding:13px;font-weight:800;font-size:15px}.big:disabled{opacity:.4}
+.velo{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;z-index:15}.velo.on{display:block}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:16px;padding:26px;width:440px;max-width:92%;z-index:30;display:none}
+.modal.on{display:block}.modal h3{margin:0 0 4px}.modal p{color:var(--sub);margin:0 0 14px;font-size:14px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}input,select{width:100%;padding:10px 12px;border:1px solid var(--borde);border-radius:9px;font:inherit}
+.pasos{display:flex;gap:6px;margin:10px 0 16px}.pasos span{flex:1;height:5px;border-radius:3px;background:#e2e8f0}.pasos .ok{background:var(--ac)}
+.toasts{position:fixed;left:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:40}
+.toast{background:#0f172a;color:#e2e8f0;padding:10px 14px;border-radius:10px;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center;animation:in .2s}
+@keyframes in{from{transform:translateY(10px);opacity:0}}
+.p{padding:2px 7px;border-radius:4px;font-weight:800;font-size:11px;color:#fff}
+.act{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:14px 18px;margin-top:26px}
+.act div{font:12px ui-monospace,Consolas,monospace;padding:5px 0;border-bottom:1px solid #f1f5f9;display:flex;gap:10px}
+.ok-msg{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;padding:12px;border-radius:10px;font-size:14px}
+.warn{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;padding:10px;border-radius:10px;font-size:13px;margin-top:10px}
+footer{color:var(--sub);font-size:12px;text-align:center;padding:20px}
 </style></head><body>
-<header><h1>NubePaaS · Tienda en línea</h1><span class="chip">tenant <b>__TENANT__</b></span><span class="chip plan" id="plan">plan</span>
-<span class="chip" id="ns">namespace</span><span class="chip" id="cola">cola</span><span class="chip" id="pod">pod</span></header>
+<div class="top"><span>Plataforma <b>NubePaaS</b> · tenant <b>__TENANT__</b> · <span id="planTxt"></span></span><a href="/panel">Panel de operación (KEDA / cola) →</a></div>
+<header><div class="nav">
+ <div class="logo" id="logo"></div>
+ <form class="buscar" id="fBuscar"><input id="q" placeholder="Buscar productos…"><button>Buscar</button></form>
+ <button class="nb" id="bCuenta">👤 <span id="cuentaTxt">Crear cuenta</span></button>
+ <button class="nb" id="bCarrito">🛒 Carrito <span class="badge" id="nCarrito">0</span></button>
+</div></header>
+<section class="hero"><div><div><h1 id="heroT"></h1><p id="heroP"></p></div><span class="tag" id="heroTag"></span></div></section>
 <main>
- <section class="kpis">
-  <div class="panel kpi"><div class="v" id="k-cola">–</div><div class="l">mensajes en espera</div></div>
-  <div class="panel kpi"><div class="v" id="k-wk">–</div><div class="l">workers consumiendo (KEDA)</div></div>
-  <div class="panel kpi"><div class="v" id="k-pub">–</div><div class="l">eventos publicados por la app</div></div>
-  <div class="panel kpi"><div class="v" id="k-rate">–</div><div class="l">mensajes procesados / s</div></div>
- </section>
- <section class="panel"><h2>Acciones del usuario → eventos con prioridad (amqplib)</h2>
-  <div class="eventos" id="eventos"></div>
-  <div class="rafaga"><button id="r1">Ráfaga: 20 usuarios</button><button id="r2">Prueba mixta</button></div>
- </section>
- <section class="panel"><h2>Contrato del plan (SLA)</h2><table id="contrato"></table></section>
- <section class="panel full"><h2>Cola y workers en tiempo real (últimos 2 min)</h2><canvas id="graf"></canvas>
-  <div class="leyenda"><span style="--c:#f59e0b">mensajes en cola</span><span style="--c:#22c55e">workers consumiendo</span></div></section>
- <section class="panel full"><h2>Eventos publicados en esta sesión</h2><div id="log"></div></section>
+ <h2 id="tCat">Catálogo</h2><div class="grid" id="grid"></div>
+ <div class="act"><h2 style="margin:0 0 8px">Actividad de tu sesión <span style="font-weight:400;color:var(--sub);font-size:13px">(cada acción es un evento publicado en RabbitMQ)</span></h2><div id="actividad" style="display:block"></div></div>
 </main>
+<footer>Tienda de demostración del curso Informática en la Nube · datos ficticios · no se procesan pagos reales</footer>
+
+<div class="velo" id="velo"></div>
+<aside class="panel" id="carrito"><div class="ph"><h3>Tu carrito</h3><button class="b2" data-cerrar>✕</button></div>
+ <div class="pb" id="items"></div>
+ <div class="pf"><div class="tot"><span>Total</span><span id="total">Q 0.00</span></div><button class="big" id="bPedido">Confirmar pedido</button></div></aside>
+
+<div class="modal" id="mCuenta"><h3>Crear cuenta</h3><p>Regístrate para comprar. El registro es un evento <b>rutinario</b> (prioridad baja).</p>
+ <form id="fCuenta"><label>Nombre completo</label><input id="cNombre" required placeholder="Ana López">
+ <label>Correo</label><input id="cCorreo" type="email" required placeholder="ana@correo.com">
+ <div class="acc" style="margin-top:16px"><button class="b1">Crear cuenta</button><button type="button" class="b2" data-cerrar>Cancelar</button></div></form></div>
+
+<div class="modal" id="mProd"><div id="prodDet"></div></div>
+
+<div class="modal" id="mPago"><h3>Pago del pedido</h3><p id="pagoRes"></p><div class="pasos"><span class="ok"></span><span class="ok"></span><span id="paso3"></span></div>
+ <label>Método de pago</label><select id="metodo"><option>Tarjeta de prueba •••• 4242</option><option>Transferencia (simulada)</option><option>Pago contra entrega</option></select>
+ <div id="fraudeAviso"></div>
+ <div class="acc" style="margin-top:16px"><button class="b1" id="bPagar">Pagar ahora</button><button class="b2" data-cerrar>Después</button></div></div>
+
+<div class="toasts" id="toasts"></div>
 <script>
-const $ = id => document.getElementById(id), hist = [];
-const color = p => p >= 8 ? 'var(--alta)' : p >= 3 ? 'var(--media)' : 'var(--baja)';
-let info, ultPub = null, ultCola = null, ultT = null;
-async function publicar(tipo, cliente) {
-  const r = await (await fetch('/api/eventos/' + tipo, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({cliente})})).json();
-  const d = document.createElement('div');
-  d.innerHTML = `<span>${new Date().toLocaleTimeString()}</span><span class="p" style="background:${color(r.prioridad)}">prio ${r.prioridad}</span><span>${r.id}</span><span style="color:var(--sub)">${cliente}</span>`;
-  $('log').prepend(d);
+const T = '__TENANT__', EV = __EVENTOS__;
+const TIENDAS = {
+  alpha: {logo: 'Nube<span>Market</span>', color: ['#1e40af', '#2563eb'], hero: 'Todo para tu hogar', p: 'Envíos a todo el país · portal de clientes',
+    prods: [['Cafetera espresso', '☕', 349, 'Programable, 15 bares', 'cafetera'], ['Batidora de pie', '🥣', 899, '5 litros, 10 velocidades', 'batidora'], ['Sartén antiadherente', '🍳', 159, '28 cm, apta para inducción', 'sarten'],
+            ['Lámpara de escritorio', '💡', 129, 'Luz cálida regulable', 'lampara'], ['Toallas de algodón', '🧺', 99, 'Juego de 4', 'toallas'], ['Planta decorativa', '🪴', 75, 'Incluye maceta', 'planta'],
+            ['Juego de sábanas', '🛏️', 239, 'Matrimonial, 300 hilos', 'sabanas'], ['Robot aspiradora', '🧹', 1899, 'Mapeo inteligente y app', 'aspiradora']]},
+  beta: {logo: 'Nube<span>Tech</span> POS', color: ['#7c2d12', '#ea580c'], hero: 'Tecnología con entrega inmediata', p: 'Punto de venta · transacciones protegidas con verificación antifraude',
+    prods: [['Laptop 14" i7', '💻', 8999, '16 GB RAM, SSD 512 GB', 'laptop'], ['Teléfono 5G', '📱', 4599, '128 GB, cámara 50 MP', 'telefono'], ['Audífonos inalámbricos', '🎧', 799, 'Cancelación de ruido', 'audifonos'],
+            ['Monitor 27" 4K', '🖥️', 2899, 'IPS, 60 Hz', 'monitor'], ['Teclado mecánico RGB', '⌨️', 649, 'Switches rojos', 'teclado'], ['Reloj inteligente', '⌚', 1499, 'GPS y ritmo cardíaco', 'reloj'],
+            ['Tableta 11"', '📓', 3299, '256 GB, lápiz incluido', 'tableta'], ['Control inalámbrico', '🎮', 699, 'Para PC y consola', 'control']]}
+};
+const S = TIENDAS[T] || TIENDAS.alpha, UMBRAL_FRAUDE = 5000;
+const $ = id => document.getElementById(id), q = s => `Q ${s.toLocaleString('es-GT', {minimumFractionDigits: 2})}`;
+const color = p => p >= 8 ? '#ef4444' : p >= 3 ? '#f59e0b' : '#3b82f6';
+let usuario = null, carrito = [], pedido = null;
+document.documentElement.style.setProperty('--ac2', S.color[0]); document.documentElement.style.setProperty('--ac', S.color[1]);
+$('logo').innerHTML = S.logo; $('heroT').textContent = S.hero; $('heroP').textContent = S.p; document.title = $('logo').textContent;
+fetch('/api/info').then(r => r.json()).then(i => { $('planTxt').textContent = 'Plan ' + i.plan + ' · ' + i.sla; $('heroTag').textContent = 'Plan ' + i.plan; });
+
+async function evento(tipo, datos) {          // la app (api.js) convierte la accion en mensaje con prioridad
+  if (!(tipo in EV)) return null;
+  const r = await (await fetch('/api/eventos/' + tipo, {method: 'POST', headers: {'content-type': 'application/json'},
+    body: JSON.stringify({cliente: usuario ? usuario.correo : 'invitado', ...datos})})).json();
+  const t = document.createElement('div'); t.className = 'toast';
+  t.innerHTML = `<span class="p" style="background:${color(r.prioridad)}">prio ${r.prioridad}</span> evento <b>${tipo}</b> publicado · ${r.id}`;
+  $('toasts').appendChild(t); setTimeout(() => t.remove(), 4000);
+  const a = document.createElement('div');
+  a.innerHTML = `<span>${new Date().toLocaleTimeString()}</span><span class="p" style="background:${color(r.prioridad)}">prio ${r.prioridad}</span><span>${r.id}</span><span style="color:#64748b">${datos.resumen || ''}</span>`;
+  $('actividad').prepend(a); return r;
 }
-// cada usuario simulado es una peticion HTTP real a esta app (la app publica en RabbitMQ)
-async function rafaga(lotes) { for (const [tipo, n] of lotes) await Promise.all([...Array(n)].map((_, i) => publicar(tipo, 'usuario' + (i + 1)))); }
-(async () => {
-  info = await (await fetch('/api/info')).json();
-  $('plan').textContent = 'Plan ' + info.plan; $('plan').classList.add(info.plan);
-  $('ns').textContent = 'namespace ' + info.namespace; $('cola').textContent = info.cola; $('pod').textContent = 'pod ' + info.pod;
-  const evs = Object.entries(info.eventos);
-  for (const [t, p] of evs) {
-    const b = document.createElement('button'); b.className = 'ev';
-    b.innerHTML = `<b>${t}</b><span style="color:var(--sub);font-size:12px">prioridad ${p} · ${p >= 8 ? 'crítico' : p >= 3 ? 'intermedio' : 'rutinario'}</span><div class="barra"><i style="width:${p * 10}%;background:${color(p)}"></i></div>`;
-    b.onclick = () => publicar(t, 'web'); $('eventos').appendChild(b);
-  }
-  const baja = [...evs].sort((a, b) => a[1] - b[1])[0][0], alta = [...evs].sort((a, b) => b[1] - a[1])[0][0];
-  $('r1').textContent = `Ráfaga: 20 usuarios hacen «${baja}»`; $('r1').onclick = () => rafaga([[baja, 20]]);
-  $('r2').textContent = `Prueba mixta: 20 × «${baja}» + 5 × «${alta}» (prio ${info.eventos[alta]})`; $('r2').onclick = () => rafaga([[baja, 20], [alta, 5]]);
-  $('contrato').innerHTML = [['Plan', info.plan], ['Compromiso SLA', info.sla], ['Escalado KEDA', info.keda], ['ResourceQuota', info.cuota],
-    ['Eventos prioritarios', evs.filter(e => e[1] >= 8).map(e => e[0]).join(', ')], ['Dominio (Ingress)', location.host]]
-    .map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('');
-})();
-function dibujar() {
-  const c = $('graf'), r = devicePixelRatio, g = c.getContext('2d'), W = c.width = c.clientWidth * r, H = c.height = 190 * r;
-  g.clearRect(0, 0, W, H); if (hist.length < 2) return;
-  const maxC = Math.max(10, ...hist.map(h => h.m)), maxW = Math.max(5, ...hist.map(h => h.w)), x = i => (i + 120 - hist.length) / 119 * W;
-  g.strokeStyle = '#1e2a44'; g.lineWidth = 1; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, H * i / 4); g.lineTo(W, H * i / 4); g.stroke(); }
-  for (const [k, col, max] of [['m', '#f59e0b', maxC], ['w', '#22c55e', maxW]]) {
-    g.strokeStyle = col; g.lineWidth = 2.5 * r; g.beginPath();
-    hist.forEach((h, i) => { const y = H - 6 * r - h[k] / max * (H - 22 * r); i ? g.lineTo(x(i), y) : g.moveTo(x(i), y); }); g.stroke();
-  }
-  g.fillStyle = '#94a3b8'; g.font = `${11 * r}px system-ui`; g.fillText(`escala cola: ${maxC}`, 6 * r, 13 * r); g.fillText(`escala workers: ${maxW}`, W - 105 * r, 13 * r);
+const abrir = id => { $('velo').classList.add('on'); $(id).classList.add('on'); };
+const cerrar = () => { document.querySelectorAll('.on').forEach(e => e.classList.remove('on')); };
+document.addEventListener('click', e => { if (e.target.matches('[data-cerrar]') || e.target.id === 'velo') cerrar(); });
+
+function pintar(lista) {
+  $('grid').innerHTML = '';
+  lista.forEach(([n, e, p, d, k]) => {
+    const c = document.createElement('div'); c.className = 'card';
+    c.innerHTML = `<div class="img"><span>${e}</span><img src="/img/${k}.jpg" alt="${n}" loading="lazy" onerror="this.remove()"></div><div class="c"><div class="n">${n}</div><div class="d">${d}</div><div class="precio">${q(p)}</div>
+      <div class="acc"><button class="b1">Agregar</button><button class="b2">Ver</button></div></div>`;
+    const [ag, ver] = c.querySelectorAll('button');
+    ag.onclick = () => { carrito.push({n, e, p, k}); $('nCarrito').textContent = carrito.length; toastSimple(`${n} agregado al carrito`); };
+    ver.onclick = () => { evento('consulta', {resumen: 'consultó ' + n, detalle: {producto: n}});
+      $('prodDet').innerHTML = `<div class="dimg"><span>${e}</span><img src="/img/${k}.jpg" alt="${n}" onerror="this.remove()"></div><h3>${n}</h3><p>${d} · consulta registrada como evento intermedio (prioridad ${EV.consulta})</p><div class="precio">${q(p)}</div>
+      <div class="acc" style="margin-top:14px"><button class="b1" id="agDet">Agregar al carrito</button><button class="b2" data-cerrar>Cerrar</button></div>`;
+      abrir('mProd'); $('agDet').onclick = () => { ag.click(); cerrar(); }; };
+    c.onmousemove = ev => { const r = c.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
+      c.style.transform = `perspective(700px) rotateY(${x * 14}deg) rotateX(${-y * 14}deg) translateZ(8px)`; c.style.setProperty('--gx', (x + .5) * 100 + '%'); c.style.setProperty('--gy', (y + .5) * 100 + '%'); };
+    c.onmouseleave = () => { c.style.transform = ''; };
+    $('grid').appendChild(c);
+  });
 }
-setInterval(async () => { try {
-  const e = await (await fetch('/api/estado')).json(), t = Date.now();
-  $('k-cola').textContent = e.mensajes; $('k-wk').textContent = e.consumidores; $('k-pub').textContent = e.publicados;
-  if (ultT) $('k-rate').textContent = Math.max(0, ((e.publicados - ultPub) - (e.mensajes - ultCola)) / ((t - ultT) / 1000)).toFixed(1);
-  ultPub = e.publicados; ultCola = e.mensajes; ultT = t;
-  hist.push({m: e.mensajes, w: e.consumidores}); if (hist.length > 120) hist.shift(); dibujar();
-} catch {} }, 1000);
+function toastSimple(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; $('toasts').appendChild(t); setTimeout(() => t.remove(), 2500); }
+pintar(S.prods);
+$('fBuscar').onsubmit = e => { e.preventDefault(); const v = $('q').value.trim().toLowerCase();
+  evento('consulta', {resumen: 'buscó "' + v + '"', detalle: {busqueda: v}});
+  pintar(S.prods.filter(p => p[0].toLowerCase().includes(v))); $('tCat').textContent = v ? `Resultados para "${v}"` : 'Catálogo'; };
+
+$('bCuenta').onclick = () => usuario ? toastSimple('Sesión iniciada como ' + usuario.nombre) : abrir('mCuenta');
+$('fCuenta').onsubmit = async e => { e.preventDefault(); usuario = {nombre: $('cNombre').value, correo: $('cCorreo').value};
+  await evento('registro', {resumen: 'nueva cuenta ' + usuario.correo, detalle: {nombre: usuario.nombre}}); $('cuentaTxt').textContent = usuario.nombre.split(' ')[0]; cerrar(); };
+
+$('bCarrito').onclick = () => { const tot = carrito.reduce((s, i) => s + i.p, 0);
+  $('items').innerHTML = carrito.length ? carrito.map(i => `<div class="it"><span class="e"><img src="/img/${i.k}.jpg" alt="" onerror="this.replaceWith('${i.e}')"></span><span class="x">${i.n}</span><b>${q(i.p)}</b></div>`).join('') : '<p style="color:#64748b">Tu carrito está vacío.</p>';
+  $('total').textContent = q(tot); $('bPedido').disabled = !carrito.length; abrir('carrito'); };
+$('bPedido').onclick = async () => {
+  if (!usuario) { cerrar(); abrir('mCuenta'); toastSimple('Crea tu cuenta para comprar'); return; }
+  const tot = carrito.reduce((s, i) => s + i.p, 0);
+  const r = await evento('compra', {monto: tot, resumen: `pedido de ${carrito.length} artículo(s) por ${q(tot)}`, detalle: {items: carrito.map(i => i.n)}});
+  pedido = {id: r.id, total: tot, items: carrito.length}; cerrar();
+  $('pagoRes').textContent = `Pedido ${r.id} · ${pedido.items} artículo(s) · ${q(tot)}`; $('paso3').className = '';
+  $('fraudeAviso').innerHTML = ('alerta_fraude' in EV && tot >= UMBRAL_FRAUDE) ? `<div class="warn">Monto mayor a ${q(UMBRAL_FRAUDE)}: el pago pasará por verificación antifraude (evento crítico, prioridad ${EV.alerta_fraude}).</div>` : '';
+  $('bPagar').disabled = false; abrir('mPago'); };
+$('bPagar').onclick = async () => {
+  $('bPagar').disabled = true;
+  if ('alerta_fraude' in EV && pedido.total >= UMBRAL_FRAUDE) await evento('alerta_fraude', {monto: pedido.total, resumen: 'verificación antifraude ' + pedido.id, detalle: {pedido: pedido.id}});
+  const r = await evento('pago', {monto: pedido.total, resumen: `pago de ${q(pedido.total)} (${$('metodo').value})`, detalle: {pedido: pedido.id, metodo: $('metodo').value}});
+  $('paso3').className = 'ok';
+  $('fraudeAviso').innerHTML = `<div class="ok-msg">¡Pago recibido! Evento <b>${r.id}</b> enviado con prioridad ${r.prioridad}: los workers lo atienden antes que los eventos rutinarios.</div>`;
+  carrito = []; $('nCarrito').textContent = 0; };
 </script></body></html>

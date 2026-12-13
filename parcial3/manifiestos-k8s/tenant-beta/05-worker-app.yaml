@@ -10,6 +10,7 @@ spec:
   template:
     metadata: {labels: {app: worker-app}}
     spec:
+      nodeSelector: {kubernetes.io/hostname: minikube}   # Oro: todo el tenant junto a su RabbitMQ y al Ingress
       containers:
       - name: worker
         image: nubepaas-eventos:v3
