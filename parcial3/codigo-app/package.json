@@ -1,0 +1,6 @@
+{
+  "name": "nubepaas-eventos",
+  "version": "1.0.0",
+  "description": "Parcial 3: tienda web (productor) y worker-app (consumidor) con RabbitMQ + KEDA",
+  "dependencies": { "amqplib": "0.10.4" }
+}

@@ -1,0 +1,20 @@
+# Consumidor (desarrollo propio). Warm standby: KEDA lo mantiene en minimo 1.
+# Rollout sin caida: nunca baja de 1 replica disponible (maxUnavailable 0)
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: worker-app, namespace: pos-ventas}
+spec:
+  replicas: 1
+  strategy: {type: RollingUpdate, rollingUpdate: {maxUnavailable: 0, maxSurge: 1}}
+  selector: {matchLabels: {app: worker-app}}
+  template:
+    metadata: {labels: {app: worker-app}}
+    spec:
+      containers:
+      - name: worker
+        image: nubepaas-eventos:v3
+        imagePullPolicy: Never
+        env: [{name: ROLE, value: worker}]
+        envFrom: [{configMapRef: {name: tenant-config}}]
+        readinessProbe: {exec: {command: [cat, /tmp/listo]}, initialDelaySeconds: 1, periodSeconds: 2}
+        resources: {requests: {cpu: 100m, memory: 40Mi}, limits: {cpu: 150m, memory: 64Mi}}

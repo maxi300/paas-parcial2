@@ -1,0 +1,28 @@
+# SLA Oro: sin cold start (min 1), sondeo 5 s, 1 replica por cada 2 mensajes, max 15, cooldown 30 s.
+# behavior: sube hasta 15 de una vez y baja a 1 tras 30 s sin carga
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: keda-rabbitmq-scaler, namespace: pos-ventas}
+spec:
+  scaleTargetRef: {name: worker-app}
+  minReplicaCount: 1
+  maxReplicaCount: 15
+  pollingInterval: 5
+  cooldownPeriod: 30
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleUp:
+          stabilizationWindowSeconds: 0
+          policies: [{type: Pods, value: 5, periodSeconds: 5}]
+        scaleDown:
+          stabilizationWindowSeconds: 30
+          policies: [{type: Percent, value: 100, periodSeconds: 15}]
+  triggers:
+  - type: rabbitmq
+    metadata:
+      protocol: amqp
+      queueName: cola-beta
+      mode: QueueLength
+      value: "2"
+      host: amqp://guest:guest@rabbitmq-service.pos-ventas.svc.cluster.local:5672/

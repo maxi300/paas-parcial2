@@ -1,0 +1,36 @@
+# Aplicacion del cliente (productor de eventos): Deployment + Service + Ingress con dominio
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: tienda-web, namespace: pos-ventas}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: tienda-web}}
+  template:
+    metadata: {labels: {app: tienda-web}}
+    spec:
+      containers:
+      - name: tienda
+        image: nubepaas-eventos:v1
+        imagePullPolicy: Never
+        env: [{name: ROLE, value: api}]
+        envFrom: [{configMapRef: {name: tenant-config}}]
+        ports: [{containerPort: 8080}]
+        readinessProbe: {httpGet: {path: /healthz, port: 8080}, periodSeconds: 5}
+        resources: {requests: {cpu: 250m, memory: 40Mi}, limits: {cpu: 500m, memory: 64Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: tienda-web, namespace: pos-ventas}
+spec:
+  selector: {app: tienda-web}
+  ports: [{port: 80, targetPort: 8080}]
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata: {name: tienda-web, namespace: pos-ventas}
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: tienda.beta.paas.local
+    http:
+      paths: [{path: /, pathType: Prefix, backend: {service: {name: tienda-web, port: {number: 80}}}}]

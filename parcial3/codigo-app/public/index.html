@@ -1,0 +1,23 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tienda __TENANT__ · NubePaaS</title>
+<style>body{font-family:system-ui,Arial;max-width:760px;margin:30px auto;padding:0 16px;background:#f8fafc;color:#0f172a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+button{padding:14px;border:0;border-radius:10px;font-size:15px;font-weight:600;color:#fff;cursor:pointer}
+.alta{background:#dc2626}.media{background:#d97706}.baja{background:#2563eb}
+#log{margin-top:18px;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;font:13px monospace;min-height:120px;white-space:pre-wrap}
+#estado{margin-top:14px;font-weight:600}</style></head><body>
+<h1>Tienda en línea · tenant __TENANT__</h1>
+<p>Cada botón es una acción del usuario: la app la convierte en un evento con prioridad y lo envía a RabbitMQ.</p>
+<div class="grid" id="b"></div><div id="estado">Cola: …</div><div id="log"></div>
+<script>
+const ev = __EVENTOS__, b = document.getElementById('b'), out = document.getElementById('log');
+for (const [t, p] of Object.entries(ev)) {
+  const x = document.createElement('button'); x.className = p >= 8 ? 'alta' : p >= 3 ? 'media' : 'baja';
+  x.textContent = `${t} (prioridad ${p})`;
+  x.onclick = async () => { const r = await (await fetch('/api/eventos/' + t, {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({cliente:'web'})})).json();
+    out.textContent = `${new Date().toLocaleTimeString()}  ${r.id}  prioridad=${r.prioridad}\n` + out.textContent; };
+  b.appendChild(x);
+}
+setInterval(async () => { try { const e = await (await fetch('/api/estado')).json();
+  document.getElementById('estado').textContent = `Cola ${e.cola}: ${e.mensajes} en espera · ${e.consumidores} workers · ${e.publicados} eventos publicados`; } catch {} }, 2000);
+</script></body></html>

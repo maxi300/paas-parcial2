@@ -1,0 +1,6 @@
+# SLA Oro: cuota ampliada del cliente critico
+apiVersion: v1
+kind: ResourceQuota
+metadata: {name: sla-oro-quota, namespace: pos-ventas}
+spec:
+  hard: {limits.cpu: "4", limits.memory: 4Gi, pods: "20"}

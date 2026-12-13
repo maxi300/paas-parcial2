@@ -1,0 +1,11 @@
+# Cliente Alpha (Bronce): 2 eventos prioritarios (compra, pago) y 2 rutinarios (registro, consulta)
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: tenant-config, namespace: portal-clientes}
+data:
+  TENANT: alpha
+  QUEUE: cola-alpha
+  RABBIT_URL: amqp://guest:guest@rabbitmq-service:5672
+  MAX_PRIORITY: "10"
+  PROCESS_MS: "1000"
+  EVENTOS: "registro:1,consulta:2,compra:8,pago:10"

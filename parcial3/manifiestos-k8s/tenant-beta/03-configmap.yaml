@@ -1,0 +1,12 @@
+# Cliente Beta (Oro): 3 eventos prioritarios (compra, pago, alerta_fraude) y 2 rutinarios
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: tenant-config, namespace: pos-ventas}
+data:
+  TENANT: beta
+  QUEUE: cola-beta
+  RABBIT_URL: amqp://guest:guest@rabbitmq-service:5672
+  MAX_PRIORITY: "10"
+  PROCESS_MS: "1000"
+  EVENTOS: "registro:1,consulta:2,compra:8,pago:10,alerta_fraude:10"
+  CONCURRENCIA: "3"

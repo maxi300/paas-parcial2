@@ -1,0 +1,18 @@
+# Consumidor (desarrollo propio). Arranca en 0: lo enciende KEDA
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: worker-app, namespace: portal-clientes}
+spec:
+  replicas: 0
+  selector: {matchLabels: {app: worker-app}}
+  template:
+    metadata: {labels: {app: worker-app}}
+    spec:
+      containers:
+      - name: worker
+        image: nubepaas-eventos:v3
+        imagePullPolicy: Never
+        env: [{name: ROLE, value: worker}]
+        envFrom: [{configMapRef: {name: tenant-config}}]
+        readinessProbe: {exec: {command: [cat, /tmp/listo]}, initialDelaySeconds: 1, periodSeconds: 2}
+        resources: {requests: {cpu: 20m, memory: 40Mi}, limits: {cpu: 80m, memory: 64Mi}}

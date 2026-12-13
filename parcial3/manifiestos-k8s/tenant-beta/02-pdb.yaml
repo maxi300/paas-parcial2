@@ -1,0 +1,7 @@
+# Alta disponibilidad: siempre al menos 1 worker disponible
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata: {name: sla-oro-pdb, namespace: pos-ventas}
+spec:
+  minAvailable: 1
+  selector: {matchLabels: {app: worker-app}}

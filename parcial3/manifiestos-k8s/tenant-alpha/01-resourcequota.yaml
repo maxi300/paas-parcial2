@@ -1,0 +1,6 @@
+# SLA Bronce: techo de hardware del cliente no critico
+apiVersion: v1
+kind: ResourceQuota
+metadata: {name: sla-bronce-quota, namespace: portal-clientes}
+spec:
+  hard: {limits.cpu: "1", limits.memory: 1Gi, pods: "6"}

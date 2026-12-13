@@ -1,0 +1,18 @@
+# SLA Bronce: Scale-to-Zero. Sondeo 15 s, 1 replica por cada 10 mensajes, max 5, cooldown 20 s
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: {name: keda-rabbitmq-scaler, namespace: portal-clientes}
+spec:
+  scaleTargetRef: {name: worker-app}
+  minReplicaCount: 0
+  maxReplicaCount: 5
+  pollingInterval: 15
+  cooldownPeriod: 20
+  triggers:
+  - type: rabbitmq
+    metadata:
+      protocol: amqp
+      queueName: cola-alpha
+      mode: QueueLength
+      value: "10"
+      host: amqp://guest:guest@rabbitmq-service.portal-clientes.svc.cluster.local:5672/
